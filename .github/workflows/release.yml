@@ -23,7 +23,7 @@ jobs:
     - name: Cache Required Packages
       uses: awalsh128/cache-apt-pkgs-action@latest
       with:
-        packages: cmake ninja-build kicad kicad-libraries
+        packages: cmake ninja-build kicad kicad-libraries ${{ startsWith(github.ref_name, 'fpga_candelabra_') && 'fonts-noto-cjk fontconfig' || '' }}
         version: 1.0
     - uses: actions/setup-python@v6
       with:

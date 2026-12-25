@@ -18,6 +18,8 @@ sudo systemd-run --wait --pipe --collect --same-dir --uid="$(id -u)" \
     -p MemoryMax="$limit"M -p MemorySwapMax=0 -p OOMPolicy=kill \
     -p KillMode=control-group python3 - "$high" "$limit" "$reserve" <<'PY'
 from pathlib import Path
+import hashlib
+import shutil
 import subprocess
 import sys
 import time
@@ -36,12 +38,41 @@ def check():
         # Exiting the service terminates its entire process group.
         sys.exit(f"Memory guard stopped KiCad: used={used} MiB, available={free} MiB, full PSI={pressure}")
 
-for command in [["cmake", "-B", "build", "-G", "Ninja"], ["cmake", "--build", "build", "--parallel", "1"]]:
+# The CLI does not initialize the library tables on a new runner.
+check()
+config = Path.home() / ".config/kicad/10.0"
+config.mkdir(parents=True, exist_ok=True)
+for table in ("fp-lib-table", "sym-lib-table"):
+    if not (config / table).exists():
+        shutil.copyfile(Path("/usr/share/kicad/template") / table, config / table)
+
+# Match the silkscreen fonts used for local DRC and Gerber export.
+fonts = Path.home() / ".local/share/fonts"
+fonts.mkdir(parents=True, exist_ok=True)
+Path("build").mkdir(exist_ok=True)
+commands = [
+    ["curl", "-fsSL", "--retry", "3", "--max-time", "60", "-o", "build/droid.tar.bz2",
+     "https://distfiles.gentoo.org/distfiles/92/droid-113-r1.tar.bz2"],
+    ["tar", "-xjf", "build/droid.tar.bz2", "-C", str(fonts), "droid/DroidSansMono.ttf"],
+    ["fc-cache", str(fonts / "droid")],
+    ["fc-match", "Droid Sans Mono"],
+    ["fc-match", "Noto Sans Mono CJK SC"],
+    ["cmake", "-B", "build", "-G", "Ninja"],
+    ["cmake", "--build", "build", "--parallel", "1"],
+]
+for command in commands:
+    if command[0] == "tar":
+        expected = "fec9b33203abbc2a5f62a44086de4998dce69649bd78c873e6fd44d1b7d1656e"
+        if hashlib.sha256(Path("build/droid.tar.bz2").read_bytes()).hexdigest() != expected:
+            sys.exit("Unexpected Droid font archive checksum")
     check()
     process = subprocess.Popen(command)
     while process.poll() is None:
         check()
         time.sleep(0.25)
     if process.returncode:
+        report = Path("build/fpga_candelabra_drc.rpt")
+        if report.exists():
+            print(report.read_text())
         sys.exit(process.returncode)
 PY
