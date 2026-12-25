@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the serial KiCad release build in its own systemd cgroup.
+# Run the serial KiCad build in its own systemd cgroup.
 set -euo pipefail
 
 available=$(awk '/^MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo)
@@ -14,9 +14,9 @@ high=$((limit * 4 / 5))
 echo "KiCad memory budget: high=$high MiB, max=$limit MiB, reserve=$reserve MiB"
 
 sudo systemd-run --wait --pipe --collect --same-dir --uid="$(id -u)" \
-    --setenv="HOME=$HOME" -p MemoryAccounting=yes -p MemoryHigh="$high"M \
+    --setenv="PATH=$PATH" --setenv="HOME=$HOME" -p MemoryAccounting=yes -p MemoryHigh="$high"M \
     -p MemoryMax="$limit"M -p MemorySwapMax=0 -p OOMPolicy=kill \
-    -p KillMode=control-group python3 - "$high" "$limit" "$reserve" <<'PY'
+    -p KillMode=control-group python3 - "$high" "$limit" "$reserve" "$@" <<'PY'
 from pathlib import Path
 import hashlib
 import shutil
@@ -24,7 +24,7 @@ import subprocess
 import sys
 import time
 
-high, limit, reserve = map(int, sys.argv[1:])
+high, limit, reserve = map(int, sys.argv[1:4])
 group = Path("/sys/fs/cgroup") / Path("/proc/self/cgroup").read_text().split("::")[1].strip().lstrip("/")
 for name, mib in [("memory.high", high), ("memory.max", limit)]:
     if int((group / name).read_text()) != mib * 1024**2:
@@ -57,8 +57,13 @@ commands = [
     ["fc-cache", str(fonts / "droid")],
     ["fc-match", "Droid Sans Mono"],
     ["fc-match", "Noto Sans Mono CJK SC"],
+]
+if Path.cwd().name != "fpga_candelabra":
+    commands = []
+targets = ["--target", *sys.argv[4:]] if sys.argv[4:] else []
+commands += [
     ["cmake", "-B", "build", "-G", "Ninja"],
-    ["cmake", "--build", "build", "--parallel", "1"],
+    ["cmake", "--build", "build", "--parallel", "1", *targets],
 ]
 for command in commands:
     if command[0] == "tar":
@@ -71,8 +76,7 @@ for command in commands:
         check()
         time.sleep(0.25)
     if process.returncode:
-        report = Path("build/fpga_candelabra_drc.rpt")
-        if report.exists():
+        for report in Path("build").glob("*_drc.*"):
             print(report.read_text())
         sys.exit(process.returncode)
 PY
