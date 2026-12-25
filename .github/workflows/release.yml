@@ -43,8 +43,12 @@ jobs:
         for DIR in $PROJECT_DIRS; do
           echo "Processing directory: $DIR"
           pushd ${{github.workspace}}/$DIR
-          cmake -B ./build -G Ninja
-          cmake --build ./build
+          if [[ "$DIR" == fpga_candelabra ]]; then
+            bash ../.github/build-candelabra.sh
+          else
+            cmake -B ./build -G Ninja
+            cmake --build ./build
+          fi
           find ./build -maxdepth 1 -name "*.pdf" -exec cp {} ${{github.workspace}}/ \;
           find ./build -maxdepth 1 -name "*.zip" -exec cp {} ${{github.workspace}}/ \;
           find ./build -maxdepth 1 -name "*.bin" -exec cp {} ${{github.workspace}}/ \;
