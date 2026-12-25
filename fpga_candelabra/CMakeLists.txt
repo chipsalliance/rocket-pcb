@@ -145,7 +145,16 @@ add_custom_command(
     COMMAND
         ${KICADCLI_PROGRAM} pcb drc
         --severity-error
+        --severity-warning
+        --all-track-errors
+        --schematic-parity
+        --refill-zones
         --exit-code-violations
         -o "${CMAKE_CURRENT_BINARY_DIR}/${CMAKE_PROJECT_NAME}_drc.rpt"
         "${CMAKE_CURRENT_SOURCE_DIR}/${CMAKE_PROJECT_NAME}.kicad_pcb"
+    DEPENDS
+        ${PROJECT_SCH_FILES}
+        "${CMAKE_CURRENT_SOURCE_DIR}/${CMAKE_PROJECT_NAME}.kicad_pcb"
+        "${CMAKE_CURRENT_SOURCE_DIR}/${CMAKE_PROJECT_NAME}.kicad_pro"
+        "${CMAKE_CURRENT_SOURCE_DIR}/${CMAKE_PROJECT_NAME}.kicad_dru"
 )

@@ -23,7 +23,7 @@ jobs:
     - name: Cache Required Packages
       uses: awalsh128/cache-apt-pkgs-action@latest
       with:
-        packages: cmake ninja-build kicad kicad-libraries
+        packages: cmake ninja-build kicad kicad-libraries fonts-noto-cjk fontconfig
         version: 1.0
     - uses: actions/setup-python@v6
       with:
@@ -74,10 +74,6 @@ jobs:
         for DIR in ${{ steps.changes.outputs.dirs }}; do
           echo "Processing directory: $DIR"
           pushd ${{github.workspace}}/$DIR
-          cmake -B ./build -G Ninja
-          cmake --build ./build --target erc
-          cmake --build ./build --target drc
-          cmake --build ./build --target production
-          cmake --build ./build --target pdf
+          bash ../.github/build-kicad.sh erc drc production pdf
           popd
         done

@@ -93,18 +93,6 @@
       ],
       "drc_exclusions": [
         [
-          "courtyards_overlap|235655000|112816921|3e8e6f58-1390-453e-9451-00896591d5ea|44d687ab-b053-4433-af4b-e70fbd9b828e",
-          ""
-        ],
-        [
-          "items_not_allowed|246350000|90500000|8ed9624c-868b-4945-baba-522be92224bf|00000000-0000-0000-0000-000000000000",
-          ""
-        ],
-        [
-          "items_not_allowed|248400000|90500000|ddce1d1f-47b7-4d34-8869-e139dd986aff|00000000-0000-0000-0000-000000000000",
-          ""
-        ],
-        [
           "items_not_allowed|259445000|90510000|9aeb31b5-47b1-4cc8-b903-592f56b84df5|00000000-0000-0000-0000-000000000000",
           ""
         ],
@@ -114,18 +102,6 @@
         ],
         [
           "items_not_allowed|58567488|142500000|f7ddd687-6af6-4e33-bebe-304918d4ce02|00000000-0000-0000-0000-000000000000",
-          ""
-        ],
-        [
-          "silk_overlap|219292164|146040000|77072822-6dab-4a27-8adf-fc9b7e1ef0b3|7718e823-7887-46eb-857f-d473c837d5da",
-          ""
-        ],
-        [
-          "silk_overlap|240570000|123340000|0c3a680e-a5b6-4e3a-ba72-861e866f86d8|af92e93f-87c5-495c-8f21-37ddd32c6529",
-          ""
-        ],
-        [
-          "text_thickness|235000000|185100000|aacb69ef-81cd-4cb3-a163-a54c1ec69964|00000000-0000-0000-0000-000000000000",
           ""
         ]
       ],
@@ -155,7 +131,7 @@
         "hole_to_hole": "error",
         "holes_co_located": "warning",
         "invalid_outline": "error",
-        "isolated_copper": "ignore",
+        "isolated_copper": "warning",
         "item_on_disabled_layer": "error",
         "items_not_allowed": "error",
         "length_out_of_range": "error",
