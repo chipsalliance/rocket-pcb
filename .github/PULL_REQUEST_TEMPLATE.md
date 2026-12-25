@@ -1,8 +1,19 @@
-<!-- Describe the change and add useful schematic or PCB comparisons.
+## Summary
 
-Use KiCad 10 and the existing project structure, CHIPSAlliance template, and CMake flow.
-Reuse shared libraries. Add new parts to rocket-pcblib following KLC.
-Run the affected ERC, DRC, production, and PDF targets. Note remaining violations.
-Keep README and board images current. Do not commit build outputs, review reports, or temporary scripts.
-Preserve design credit. Use <scope>: <change> and sign commits with git commit -sS.
--->
+<!-- Describe what changed and why. For design changes, include before and after schematic or PCB views where useful. -->
+
+## Verification
+
+<!-- List the checks you ran, their results, remaining violations and any tests still needed. -->
+
+## Review checklist
+
+<!-- Remove items that do not apply. -->
+
+- [ ] I updated the affected README files and board images.
+- [ ] The design follows the project's KiCad 10, CHIPSAlliance template and CMake conventions.
+- [ ] I reused shared parts or added new parts to `rocket-pcblib` following KLC. The board references a published library commit.
+- [ ] I ran the applicable ERC, DRC, production and PDF targets and reported the results above.
+- [ ] Mechanical sources are in `<board>/mechanical/<assembly>/`. Generated exports stay in `<board>/build/mechanical/`.
+- [ ] I excluded build outputs, review reports and temporary scripts.
+- [ ] I preserved design credit and used `<scope>: <change>` and `git commit -sS` for my commits.
